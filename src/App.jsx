@@ -19,7 +19,7 @@ const API_OPTIONS = {
 
 function App() {
 
-  const [searchTerm, setSearchtTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
 
   const [movieList, setMovieList] = useState([]);
