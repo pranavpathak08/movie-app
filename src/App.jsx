@@ -4,7 +4,7 @@ import './App.css'
 import Search from './components/Search'
 import Spinner from './components/Spinner'
 import MovieCard from './components/MovieCard'
-import { updateSearchCount } from './appwrite'
+import { getTrendingMovies, updateSearchCount } from './appwrite'
 
 const API_BASE_URL = 'https://api.themoviedb.org/3'
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY
@@ -20,10 +20,13 @@ const API_OPTIONS = {
 function App() {
 
   const [searchTerm, setSearchtTerm] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [movieList, setMovieList] = useState([]);
-  const [isLoading, setisLoading] = useState(false); 
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
+
+  const [movieList, setMovieList] = useState([]);
+  const [errorMessage, setErrorMessage] = useState('');
+  
+  const [isLoading, setisLoading] = useState(false); 
+  const [trendingMovies, setTrendingMovies] = useState([])
 
   //Debounce the search term to prevent making too many API requests
   //by waiting for the user to stop trying for 500ms
@@ -68,9 +71,23 @@ function App() {
 
   }
 
+  const loadTrendingMovies = async () => {
+    try {
+      const movies = await getTrendingMovies();
+      setTrendingMovies(movies);
+    } catch (error) {
+      console.error(`Error fetching trending movies: ${error}`);
+      // setErrorMessage("Error fetching trending movies");
+    }
+  }
+
   useEffect(() => {
     fetchMovies(debouncedSearchTerm);
   }, [debouncedSearchTerm])
+
+  useEffect(() => {
+    loadTrendingMovies();
+  }, [])
 
   return (
     <>
@@ -82,6 +99,20 @@ function App() {
             <h1>Find <span className="text-gradient">Movies</span> You'll Enjoy Without the Hassle</h1>
             <Search searchTerm={searchTerm} setSearchTerm={setSearchtTerm} />
           </header>
+
+          {trendingMovies.length > 0 && (
+            <section className="trending">
+              <h2>Trending Movies</h2>
+              <ul>
+                {trendingMovies.map((movie, i) => (
+                  <li key={movie.$id}>
+                    <p>{ i + 1}</p>
+                    <img src={movie.poster_url} alt={movie.title} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className="all-movies">
             <h2 className="mt-[40px]">All Movies</h2>
