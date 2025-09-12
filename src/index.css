@@ -114,7 +114,7 @@
     }
 
     & h3 {
-      @apply text-white font-bold text-base line-clamp-1;
+      @apply text-white font-bold text-base line-clamp-1 text-left;
     }
 
     & .content {
