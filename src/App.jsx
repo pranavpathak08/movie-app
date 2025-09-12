@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useDebounce } from 'react-use'
 import './App.css'
 import Search from './components/Search'
 import Spinner from './components/Spinner'
@@ -21,6 +22,11 @@ function App() {
   const [errorMessage, setErrorMessage] = useState('');
   const [movieList, setMovieList] = useState([]);
   const [isLoading, setisLoading] = useState(false); 
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('');
+
+  //Debounce the search term to prevent making too many API requests
+  //by waiting for the user to stop trying for 500ms
+  useDebounce(() => setDebouncedSearchTerm(searchTerm), 500, [searchTerm])
 
   const fetchMovies = async (query = '') => {
     setisLoading(true);
@@ -58,8 +64,8 @@ function App() {
   }
 
   useEffect(() => {
-    fetchMovies(searchTerm);
-  }, [searchTerm])
+    fetchMovies(debouncedSearchTerm);
+  }, [debouncedSearchTerm])
 
   return (
     <>
